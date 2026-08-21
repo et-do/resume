@@ -24,6 +24,9 @@ disableKinds = ["taxonomy", "term", "rss"]
 [params]
   themeColor = "#1f6feb"
   jsonResumePath = "resume.json"
+  # Rendered by the deploy workflow; absent from local builds unless you run
+  # `make pdf` and copy it into public/.
+  pdfPath = "resume.pdf"
 
 [markup]
   [markup.goldmark]

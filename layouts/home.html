@@ -34,39 +34,88 @@
   {{- end }}
 
   {{- with $r.work }}
-    <section class="section">
+    {{- /* Consecutive roles at the same employer are grouped so the company
+           name is printed once. Presentation only — data/resume.yaml and the
+           JSON Resume export stay flat. */ -}}
+    {{- $groups := slice -}}
+    {{- range $w := . -}}
+      {{- $n := len $groups -}}
+      {{- if and (gt $n 0) (eq (index $groups (sub $n 1)).name $w.name) -}}
+        {{- $g := index $groups (sub $n 1) -}}
+        {{- $g = merge $g (dict "roles" ($g.roles | append $w)) -}}
+        {{- $groups = (first (sub $n 1) $groups) | append $g -}}
+      {{- else -}}
+        {{- $groups = $groups | append (dict "name" $w.name "url" (default "" $w.url) "roles" (slice $w)) -}}
+      {{- end -}}
+    {{- end -}}
+    <section class="section section-work">
       <h2>Experience</h2>
-      {{- range . }}
+      {{- range $groups }}
         {{- $org := .name -}}
-        {{- $orgURL := default "" .url -}}
-        <article class="entry">
-          <div class="entry-head">
-            <h3 class="entry-title">
-              {{ .position }}
-              {{- with $org }}
-                <span class="entry-org">
-                  {{- if $orgURL }}<a href="{{ $orgURL }}" rel="noopener">{{ . }}</a>{{ else }}{{ . }}{{ end -}}
-                </span>
+        {{- $orgURL := .url -}}
+        {{- $roles := .roles -}}
+        {{- if eq (len $roles) 1 -}}
+          {{- with index $roles 0 }}
+            <article class="entry">
+              <div class="entry-head">
+                <h3 class="entry-title">
+                  {{ .position }}
+                  {{- with $org }}
+                    <span class="entry-org">
+                      {{- if $orgURL }}<a href="{{ $orgURL }}" rel="noopener">{{ . }}</a>{{ else }}{{ . }}{{ end -}}
+                    </span>
+                  {{- end }}
+                </h3>
+                <p class="entry-meta">
+                  <span class="entry-dates">{{ partial "daterange.html" (dict "start" .startDate "end" (default "" .endDate)) }}</span>
+                  {{- with .location }}<span class="entry-location">{{ . }}</span>{{ end }}
+                </p>
+              </div>
+              {{- with .summary }}<p class="entry-summary">{{ . | markdownify }}</p>{{ end }}
+              {{- with .highlights }}
+                <ul class="highlights">
+                  {{- range . }}<li>{{ . | markdownify }}</li>{{ end }}
+                </ul>
               {{- end }}
-            </h3>
-            <p class="entry-meta">
-              <span class="entry-dates">{{ partial "daterange.html" (dict "start" .startDate "end" (default "" .endDate)) }}</span>
-              {{- with .location }}<span class="entry-location">{{ . }}</span>{{ end }}
-            </p>
-          </div>
-          {{- with .summary }}<p class="entry-summary">{{ . | markdownify }}</p>{{ end }}
-          {{- with .highlights }}
-            <ul class="highlights">
-              {{- range . }}<li>{{ . | markdownify }}</li>{{ end }}
-            </ul>
+            </article>
           {{- end }}
-        </article>
+        {{- else }}
+          {{- $newest := index $roles 0 -}}
+          {{- $oldest := index $roles (sub (len $roles) 1) -}}
+          <article class="entry entry-group">
+            <div class="entry-head">
+              <h3 class="entry-title">
+                {{- if $orgURL }}<a href="{{ $orgURL }}" rel="noopener">{{ $org }}</a>{{ else }}{{ $org }}{{ end -}}
+              </h3>
+              <p class="entry-meta">
+                <span class="entry-dates">{{ partial "daterange.html" (dict "start" $oldest.startDate "end" (default "" $newest.endDate)) }}</span>
+              </p>
+            </div>
+            {{- range $roles }}
+              <div class="role">
+                <div class="entry-head">
+                  <h4 class="role-title">{{ .position }}</h4>
+                  <p class="entry-meta">
+                    <span class="entry-dates">{{ partial "daterange.html" (dict "start" .startDate "end" (default "" .endDate)) }}</span>
+                    {{- with .location }}<span class="entry-location">{{ . }}</span>{{ end }}
+                  </p>
+                </div>
+                {{- with .summary }}<p class="entry-summary">{{ . | markdownify }}</p>{{ end }}
+                {{- with .highlights }}
+                  <ul class="highlights">
+                    {{- range . }}<li>{{ . | markdownify }}</li>{{ end }}
+                  </ul>
+                {{- end }}
+              </div>
+            {{- end }}
+          </article>
+        {{- end }}
       {{- end }}
     </section>
   {{- end }}
 
   {{- with $r.projects }}
-    <section class="section">
+    <section class="section section-projects">
       <h2>Projects</h2>
       {{- range . }}
         {{- $projURL := default "" .url -}}
@@ -74,6 +123,8 @@
           <div class="entry-head">
             <h3 class="entry-title">
               {{- if $projURL }}<a href="{{ $projURL }}" rel="noopener">{{ .name }}</a>{{ else }}{{ .name }}{{ end -}}
+              {{- /* On screen the title is a link; on paper it needs to be readable. */ -}}
+              {{- with $projURL }}<span class="entry-source">{{ strings.TrimPrefix "https://" . }}</span>{{ end -}}
             </h3>
             {{- $range := partial "daterange.html" (dict "start" (default "" .startDate) "end" (default "" .endDate)) }}
             {{- if .startDate }}<p class="entry-meta"><span class="entry-dates">{{ $range }}</span></p>{{ end }}
@@ -95,7 +146,7 @@
   {{- end }}
 
   {{- with $r.education }}
-    <section class="section">
+    <section class="section section-education">
       <h2>Education</h2>
       {{- range . }}
         {{- $instURL := default "" .url -}}
@@ -130,7 +181,7 @@
   {{- end }}
 
   {{- with $r.skills }}
-    <section class="section">
+    <section class="section section-skills">
       <h2>Skills</h2>
       <dl class="skills">
         {{- range . }}
@@ -142,7 +193,7 @@
   {{- end }}
 
   {{- with $r.certificates }}
-    <section class="section">
+    <section class="section section-certificates">
       <h2>Certificates</h2>
       <ul class="plain-list">
         {{- range . }}
@@ -158,7 +209,7 @@
   {{- end }}
 
   {{- with $r.awards }}
-    <section class="section">
+    <section class="section section-awards">
       <h2>Awards</h2>
       <ul class="plain-list">
         {{- range . }}
@@ -174,7 +225,7 @@
   {{- end }}
 
   {{- with $r.languages }}
-    <section class="section">
+    <section class="section section-languages">
       <h2>Languages</h2>
       <dl class="skills">
         {{- range . }}
@@ -188,6 +239,9 @@
   <footer class="colophon">
     <p>
       Last updated {{ now.Format "2 January 2006" }}.
+      {{- with site.Params.pdfPath }}
+        <a href="{{ . | relURL }}">Download as PDF</a>.
+      {{- end }}
       {{- with site.Params.jsonResumePath }}
         Machine-readable copy: <a href="{{ . | relURL }}">resume.json</a>.
       {{- end }}

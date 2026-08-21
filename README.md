@@ -6,6 +6,7 @@ it and exports a [JSON Resume](https://jsonresume.org/schema) copy that gets
 published next to the site.
 
 **Live:** https://ethan-domokos.ca ·
+**PDF:** https://ethan-domokos.ca/resume.pdf ·
 **JSON:** https://ethan-domokos.ca/resume.json
 
 ## Running it locally
@@ -27,6 +28,7 @@ Other targets:
 make build      # production build into public/
 make validate   # check data/resume.yaml
 make export     # write resume.json to the repo root
+make pdf        # render resume.pdf (needs Chrome or Chromium)
 make test       # go vet + tests for the validator
 make clean      # remove build output
 ```
@@ -43,8 +45,16 @@ JSON Resume schema, so the export works with other tools that read that format.
 - `make validate` catches missing fields, bad or backwards date ranges, URLs
   without a scheme, and misspelled keys. CI runs it too and fails the build.
 
-For a PDF, print the page from your browser. The stylesheet has a print layout
-that drops the site chrome and lays it out for paper.
+The print stylesheet is a separate one-page layout, not a reflow of the site:
+the masthead goes two-column, education runs two-up, projects keep only their
+headline point, and repository URLs appear next to project names since links
+are dead on paper.
+
+Every deploy renders that layout to
+[`/resume.pdf`](https://ethan-domokos.ca/resume.pdf), so the download is always
+current. Locally, `make pdf` writes the same file to the repo root, and the
+build warns if it ever spills past one page. Printing from the browser works
+too — just turn off headers and footers in the print dialog.
 
 ## What's where
 

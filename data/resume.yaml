@@ -11,14 +11,11 @@ basics:
   # phone intentionally omitted: this page is public. Keep it on the PDF you send.
   url: "https://ethan-domokos.ca/"
   summary: >-
-    Google Cloud Certified Professional Data Engineer who believes tech should
-    serve the product, not the other way around. Every project starts with the
-    same question: what problem are we actually solving, and what value are we
-    delivering? From there I bridge strategy and hands-on engineering —
-    productionizing LLM agents and RAG systems, building scalable enterprise
-    data ecosystems in the cloud, and putting responsible governance around
-    both. A background in cognitive science and NCAA hockey taught me that the
-    best work comes out of diverse teams whose strengths complement each other.
+    Google Cloud Certified Professional Data Engineer leading enterprise data
+    strategy while still building: production LLM agents, governed cloud data
+    ecosystems, and the ML underneath them. My starting question is always what
+    problem we're solving and what value it delivers — the technology follows
+    from that answer, not the other way around.
   location:
     city: "Ottawa"
     region: "ON"
@@ -38,13 +35,13 @@ work:
     highlights:
       - "Led design and development of an enterprise agent that lets CRM teams
         build audience segments over first-party data enriched with multiple ML
-        model attributes, then push them straight to platform for marketing
-        activation — entirely through natural language."
+        model attributes and push them to two activation platforms, all through
+        natural language, cutting a month-long task down to minutes."
       - "Productionized a suite of GenAI applications, including an LLM-driven
         semantic-model agent for governed natural-language querying and
-        visualization, and a persona-simulation agent that synthesized market
-        research into interactive AI personas, cutting manual focus-group
-        analysis time through on-demand qualitative simulations."
+        visualization, and a persona-simulation agent that has simulated 77
+        personas from enterprise research, replacing manual focus-group analysis
+        with on-demand qualitative simulation."
 
   - name: "Noise Digital"
     position: "Senior Data Engineer"

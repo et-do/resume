@@ -76,6 +76,50 @@ jobs:
         # go -C runs the tool from tools/, so redirect from this shell instead of using -o.
         run: go -C tools run ./cmd/resume export > public/resume.json
 
+      - name: Render PDF
+        run: |
+          chrome=$(command -v google-chrome || command -v chromium-browser \
+            || command -v chromium)
+          if [ -z "$chrome" ]; then
+            echo "::error::no Chrome or Chromium on the runner"
+            exit 1
+          fi
+
+          # The deployed build points at the production baseURL, so its
+          # stylesheet would be fetched from the live site and the PDF would
+          # render with the previous deploy's CSS. Render from a throwaway
+          # copy built against a local baseURL instead.
+          hugo build \
+            --gc \
+            --minify \
+            --baseURL "http://localhost:8123/" \
+            -d "${{ runner.temp }}/pdfsite" \
+            --cacheDir "${{ runner.temp }}/.cache/hugo"
+
+          python3 -m http.server 8123 --directory "${{ runner.temp }}/pdfsite" \
+            >/dev/null 2>&1 &
+          server=$!
+          trap 'kill $server 2>/dev/null' EXIT
+          sleep 2
+
+          "$chrome" --headless --disable-gpu --no-sandbox \
+            --no-pdf-header-footer \
+            --print-to-pdf=public/resume.pdf http://localhost:8123/
+
+      - name: Check the PDF is still one page
+        run: |
+          pages=$(python3 - <<'PY'
+          import re
+          data = open("public/resume.pdf", "rb").read()
+          counts = [int(c) for c in re.findall(rb"/Count\s+(\d+)", data)]
+          print(max(counts) if counts else 0)
+          PY
+          )
+          echo "resume.pdf is ${pages} page(s)"
+          if [ "$pages" -ne 1 ]; then
+            echo "::warning::resume.pdf is ${pages} pages; trim content or tighten the print styles in assets/css/main.css"
+          fi
+
       - name: Upload artifact
         if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v5
