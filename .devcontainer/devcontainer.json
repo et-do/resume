@@ -1,0 +1,66 @@
+{
+  "name": "Resume (Hugo + Go)",
+
+  "image": "mcr.microsoft.com/devcontainers/go:2.1.6-1.26-trixie",
+
+  "features": {
+    // Keep in sync with HUGO_VERSION in .github/workflows/deploy.yml.
+    "ghcr.io/devcontainers/features/hugo:1.1.3": {
+      "version": "0.165.0",
+      "extended": true
+    },
+    // The Claude Code feature needs npm, which its own Node fallback does not install.
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1.0": {}
+  },
+
+  // Node must install before the Claude Code CLI.
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/node",
+    "ghcr.io/anthropics/devcontainer-features/claude-code"
+  ],
+
+  // Keep Claude Code's auth and history across rebuilds; the container home
+  // directory itself is discarded. CLAUDE_CONFIG_DIR pulls .claude.json in too.
+  "mounts": [
+    "source=claude-code-config-${devcontainerId},target=/home/vscode/.claude,type=volume"
+  ],
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/vscode/.claude"
+  },
+
+  "forwardPorts": [1313],
+  "portsAttributes": {
+    "1313": {
+      "label": "Hugo dev server",
+      "onAutoForward": "openBrowserOnce"
+    }
+  },
+
+  // A new named volume is root-owned, and git refuses to run on the
+  // bind-mounted workspace until it is marked safe.
+  "postCreateCommand": "sudo chown -R vscode:vscode /home/vscode/.claude && git config --global --add safe.directory ${containerWorkspaceFolder} && go -C tools mod download && hugo version && go version",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "golang.go",
+        "budparr.language-hugo-vscode",
+        "redhat.vscode-yaml",
+        "EditorConfig.EditorConfig"
+      ],
+      "settings": {
+        "files.eol": "\n",
+        "go.toolsManagement.autoUpdate": false,
+        "gopls": {
+          "build.directoryFilters": ["-public", "-resources"]
+        },
+        "[go]": {
+          "editor.formatOnSave": true
+        }
+      }
+    }
+  },
+
+  "remoteUser": "vscode"
+}
