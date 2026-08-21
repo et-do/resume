@@ -1,0 +1,199 @@
+{{ define "main" }}
+{{- $r := hugo.Data.resume -}}
+{{- $b := $r.basics -}}
+<main class="page" id="main">
+
+  <header class="masthead">
+    <h1 class="name">{{ $b.name }}</h1>
+    {{- with $b.label }}<p class="label">{{ . }}</p>{{ end }}
+
+    <ul class="contact">
+      {{- with $b.location }}
+        {{- $place := slice }}
+        {{- with .city }}{{ $place = $place | append . }}{{ end }}
+        {{- with .region }}{{ $place = $place | append . }}{{ end }}
+        {{- with $place }}<li>{{ delimit . ", " }}</li>{{ end }}
+      {{- end }}
+      {{- with $b.email }}<li><a href="mailto:{{ . }}">{{ . }}</a></li>{{ end }}
+      {{- with $b.phone }}<li><a href="tel:{{ replaceRE `[^0-9+]` "" . }}">{{ . }}</a></li>{{ end }}
+      {{- range $b.profiles }}
+        {{- $label := or (default "" .network) (default "" .username) }}
+        {{- with .url }}<li><a href="{{ . }}" rel="me noopener">{{ $label }}</a></li>{{ end }}
+      {{- end }}
+    </ul>
+
+    <button type="button" class="theme-toggle" aria-label="Switch colour theme"></button>
+  </header>
+
+  <div class="content">
+
+  {{- with .Content }}<section class="section intro">{{ . }}</section>{{ end }}
+
+  {{- with $b.summary }}
+    <section class="section summary" aria-label="Summary">{{ . | markdownify }}</section>
+  {{- end }}
+
+  {{- with $r.work }}
+    <section class="section">
+      <h2>Experience</h2>
+      {{- range . }}
+        {{- $org := .name -}}
+        {{- $orgURL := default "" .url -}}
+        <article class="entry">
+          <div class="entry-head">
+            <h3 class="entry-title">
+              {{ .position }}
+              {{- with $org }}
+                <span class="entry-org">
+                  {{- if $orgURL }}<a href="{{ $orgURL }}" rel="noopener">{{ . }}</a>{{ else }}{{ . }}{{ end -}}
+                </span>
+              {{- end }}
+            </h3>
+            <p class="entry-meta">
+              <span class="entry-dates">{{ partial "daterange.html" (dict "start" .startDate "end" (default "" .endDate)) }}</span>
+              {{- with .location }}<span class="entry-location">{{ . }}</span>{{ end }}
+            </p>
+          </div>
+          {{- with .summary }}<p class="entry-summary">{{ . | markdownify }}</p>{{ end }}
+          {{- with .highlights }}
+            <ul class="highlights">
+              {{- range . }}<li>{{ . | markdownify }}</li>{{ end }}
+            </ul>
+          {{- end }}
+        </article>
+      {{- end }}
+    </section>
+  {{- end }}
+
+  {{- with $r.projects }}
+    <section class="section">
+      <h2>Projects</h2>
+      {{- range . }}
+        {{- $projURL := default "" .url -}}
+        <article class="entry">
+          <div class="entry-head">
+            <h3 class="entry-title">
+              {{- if $projURL }}<a href="{{ $projURL }}" rel="noopener">{{ .name }}</a>{{ else }}{{ .name }}{{ end -}}
+            </h3>
+            {{- $range := partial "daterange.html" (dict "start" (default "" .startDate) "end" (default "" .endDate)) }}
+            {{- if .startDate }}<p class="entry-meta"><span class="entry-dates">{{ $range }}</span></p>{{ end }}
+          </div>
+          {{- with .description }}<p class="entry-summary">{{ . | markdownify }}</p>{{ end }}
+          {{- with .highlights }}
+            <ul class="highlights">
+              {{- range . }}<li>{{ . | markdownify }}</li>{{ end }}
+            </ul>
+          {{- end }}
+          {{- with .keywords }}
+            <ul class="tags">
+              {{- range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          {{- end }}
+        </article>
+      {{- end }}
+    </section>
+  {{- end }}
+
+  {{- with $r.education }}
+    <section class="section">
+      <h2>Education</h2>
+      {{- range . }}
+        {{- $instURL := default "" .url -}}
+        {{- $parts := slice -}}
+        {{- with .studyType }}{{ $parts = $parts | append . }}{{ end -}}
+        {{- with .area }}{{ $parts = $parts | append . }}{{ end -}}
+        {{- $degree := delimit $parts ", " -}}
+        <article class="entry">
+          <div class="entry-head">
+            <h3 class="entry-title">
+              {{- with $degree }}{{ . }}{{ else }}{{ .institution }}{{ end }}
+              {{- if $degree }}
+                <span class="entry-org">
+                  {{- if $instURL }}<a href="{{ $instURL }}" rel="noopener">{{ .institution }}</a>{{ else }}{{ .institution }}{{ end -}}
+                </span>
+              {{- end }}
+            </h3>
+            <p class="entry-meta">
+              <span class="entry-dates">{{ partial "daterange.html" (dict "start" (default "" .startDate) "end" (default "" .endDate)) }}</span>
+              {{- with .location }}<span class="entry-location">{{ . }}</span>{{ end }}
+            </p>
+          </div>
+          {{- with .score }}<p class="entry-summary">{{ . }}</p>{{ end }}
+          {{- with .courses }}
+            <ul class="tags">
+              {{- range . }}<li>{{ . }}</li>{{ end }}
+            </ul>
+          {{- end }}
+        </article>
+      {{- end }}
+    </section>
+  {{- end }}
+
+  {{- with $r.skills }}
+    <section class="section">
+      <h2>Skills</h2>
+      <dl class="skills">
+        {{- range . }}
+          <dt>{{ .name }}</dt>
+          <dd>{{ delimit .keywords " · " }}</dd>
+        {{- end }}
+      </dl>
+    </section>
+  {{- end }}
+
+  {{- with $r.certificates }}
+    <section class="section">
+      <h2>Certificates</h2>
+      <ul class="plain-list">
+        {{- range . }}
+          {{- $certURL := default "" .url }}
+          <li>
+            {{- if $certURL }}<a href="{{ $certURL }}" rel="noopener">{{ .name }}</a>{{ else }}<strong>{{ .name }}</strong>{{ end }}
+            {{- with .issuer }}<span class="muted"> — {{ . }}</span>{{ end }}
+            {{- with .date }}<span class="entry-dates">{{ partial "date.html" . }}</span>{{ end }}
+          </li>
+        {{- end }}
+      </ul>
+    </section>
+  {{- end }}
+
+  {{- with $r.awards }}
+    <section class="section">
+      <h2>Awards</h2>
+      <ul class="plain-list">
+        {{- range . }}
+          <li>
+            <strong>{{ .title }}</strong>
+            {{- with .awarder }}<span class="muted"> — {{ . }}</span>{{ end }}
+            {{- with .date }}<span class="entry-dates">{{ partial "date.html" . }}</span>{{ end }}
+            {{- with .summary }}<div class="entry-summary">{{ . | markdownify }}</div>{{ end }}
+          </li>
+        {{- end }}
+      </ul>
+    </section>
+  {{- end }}
+
+  {{- with $r.languages }}
+    <section class="section">
+      <h2>Languages</h2>
+      <dl class="skills">
+        {{- range . }}
+          <dt>{{ .language }}</dt>
+          <dd>{{ .fluency }}</dd>
+        {{- end }}
+      </dl>
+    </section>
+  {{- end }}
+
+  <footer class="colophon">
+    <p>
+      Last updated {{ now.Format "2 January 2006" }}.
+      {{- with site.Params.jsonResumePath }}
+        Machine-readable copy: <a href="{{ . | relURL }}">resume.json</a>.
+      {{- end }}
+    </p>
+  </footer>
+  </div>
+
+</main>
+{{ end }}

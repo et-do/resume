@@ -1,0 +1,72 @@
+{{- $r := hugo.Data.resume -}}
+{{- $b := $r.basics -}}
+{{- $title := printf "%s — %s" $b.name $b.label -}}
+{{- $desc := $b.summary | plainify | chomp | truncate 160 -}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="{{ site.Params.themeColor }}">
+
+<title>{{ $title }}</title>
+<meta name="description" content="{{ $desc }}">
+<meta name="author" content="{{ $b.name }}">
+<link rel="canonical" href="{{ .Permalink }}">
+
+<meta property="og:type" content="profile">
+<meta property="og:title" content="{{ $title }}">
+<meta property="og:description" content="{{ $desc }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta name="twitter:card" content="summary">
+
+{{- /* Favicon: initials on a coloured square, so there is no image file to keep in sync. */ -}}
+{{- $initials := "" -}}
+{{- range (split $b.name " ") -}}
+  {{- if gt (len .) 0 -}}{{- $initials = printf "%s%s" $initials (substr . 0 1) -}}{{- end -}}
+{{- end -}}
+{{- $favicon := printf `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%s"/><text x="32" y="44" font-family="system-ui,sans-serif" font-size="30" font-weight="600" fill="#fff" text-anchor="middle">%s</text></svg>` site.Params.themeColor $initials -}}
+<link rel="icon" href="data:image/svg+xml,{{ $favicon | urlquery }}">
+
+<script>
+  try {
+    var t = localStorage.getItem("theme");
+    if (t) document.documentElement.dataset.theme = t;
+  } catch (e) {}
+</script>
+
+{{- with resources.Get "css/main.css" }}
+  {{- if hugo.IsProduction }}
+    {{- with . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+    {{- end }}
+  {{- else }}
+<link rel="stylesheet" href="{{ .RelPermalink }}">
+  {{- end }}
+{{- end }}
+
+{{- with site.Params.jsonResumePath }}
+<link rel="alternate" type="application/json" href="{{ . | relURL }}" title="JSON Resume">
+{{- end }}
+
+{{- /* schema.org Person, from the same data the page renders. */ -}}
+{{- $sameAs := slice -}}
+{{- range $b.profiles -}}
+  {{- with .url }}{{ $sameAs = $sameAs | append . }}{{ end -}}
+{{- end -}}
+{{- $ld := dict
+      "@context" "https://schema.org"
+      "@type" "Person"
+      "name" $b.name
+      "jobTitle" $b.label
+      "description" $desc
+      "url" .Permalink
+-}}
+{{- with $b.email }}{{ $ld = merge $ld (dict "email" .) }}{{ end -}}
+{{- if $sameAs }}{{ $ld = merge $ld (dict "sameAs" $sameAs) }}{{ end -}}
+{{- with $b.location -}}
+  {{- $addr := dict "@type" "PostalAddress" -}}
+  {{- with .city }}{{ $addr = merge $addr (dict "addressLocality" .) }}{{ end -}}
+  {{- with .region }}{{ $addr = merge $addr (dict "addressRegion" .) }}{{ end -}}
+  {{- with .countryCode }}{{ $addr = merge $addr (dict "addressCountry" .) }}{{ end -}}
+  {{- $ld = merge $ld (dict "address" $addr) -}}
+{{- end }}
+<script type="application/ld+json">{{ $ld | jsonify | safeJS }}</script>

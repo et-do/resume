@@ -1,0 +1,35 @@
+# https://gohugo.io/configuration/
+
+baseURL = "https://ethan-domokos.ca/"
+locale = "en-US"
+defaultContentLanguage = "en"
+title = "Ethan Domokos — Resume"
+
+enableRobotsTXT = true
+
+# The footer's "last updated" date is the build date, so pin the zone.
+timeZone = "America/Toronto"
+
+# Single page site, so skip everything else Hugo would emit.
+disableKinds = ["taxonomy", "term", "rss"]
+
+[outputs]
+  home = ["html"]
+
+[caches]
+  [caches.images]
+    dir = ":cacheDir/images"
+
+# Site chrome only. Resume content lives in data/resume.yaml.
+[params]
+  themeColor = "#1f6feb"
+  jsonResumePath = "resume.json"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+
+[security]
+  [security.funcs]
+    getenv = ["^HUGO_", "^CI$"]

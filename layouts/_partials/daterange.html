@@ -1,0 +1,10 @@
+{{- /* {{ partial "daterange.html" (dict "start" .startDate "end" .endDate) }}
+     A missing end date renders "Present". */ -}}
+{{- $start := partial "date.html" (default "" .start) -}}
+{{- $end := partial "date.html" (default "" .end) -}}
+{{- if not $end }}{{ $end = "Present" }}{{ end -}}
+{{- if $start -}}
+  {{- printf "%s – %s" $start $end -}}
+{{- else -}}
+  {{- $end -}}
+{{- end -}}

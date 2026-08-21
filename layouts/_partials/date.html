@@ -1,0 +1,16 @@
+{{- /* Renders a date string: "2024", "2024-03", or "2024-03-09" become
+     "2024", "Mar 2024", or "9 Mar 2024". Empty input renders nothing. */ -}}
+{{- $s := trim (string (default "" .)) " " -}}
+{{- if $s -}}
+  {{- $parts := split $s "-" -}}
+  {{- $iso := $s -}}
+  {{- $layout := "2 Jan 2006" -}}
+  {{- if eq (len $parts) 1 -}}
+    {{- $iso = printf "%s-01-01" $s -}}
+    {{- $layout = "2006" -}}
+  {{- else if eq (len $parts) 2 -}}
+    {{- $iso = printf "%s-01" $s -}}
+    {{- $layout = "Jan 2006" -}}
+  {{- end -}}
+  {{- (time.AsTime $iso).Format $layout -}}
+{{- end -}}
