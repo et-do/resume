@@ -8,7 +8,6 @@ basics:
   name: "Ethan Domokos"
   label: "VP, Data & AI"
   email: "ethan.domokos@gmail.com"
-  # phone intentionally omitted: this page is public. Keep it on the PDF you send.
   url: "https://ethan-domokos.ca/"
   summary: >-
     Google Cloud Certified Professional Data Engineer leading enterprise data
@@ -39,9 +38,9 @@ work:
         natural language, cutting a month-long task down to minutes."
       - "Productionized a suite of GenAI applications, including an LLM-driven
         semantic-model agent for governed natural-language querying and
-        visualization, and a persona-simulation agent that has simulated 77
-        personas from enterprise research, replacing manual focus-group analysis
-        with on-demand qualitative simulation."
+        visualization, and a persona-simulation agent that turned thousands of
+        pages of unstructured research into 77 interactive personas, queryable
+        on demand in place of manual focus groups."
 
   - name: "Noise Digital"
     position: "Senior Data Engineer"
@@ -52,13 +51,13 @@ work:
         a high-profile public-sector client. Led a team of three to deploy 200+
         automated ETL/ELT pipelines processing 40B+ records, migrating legacy
         silos into a unified BigQuery environment for real-time analytics."
-      - "Built the orchestrated pipeline behind a data product consumed
-        nationally, replacing the previous production process and saving $1.4M
-        annually in operating costs."
-      - "Architected a Bayesian Small Area Estimator within that pipeline as a
-        containerized serverless service, mitigating market concentration and
-        data suppression. Engineered geographic proximity anchoring to rebalance
-        category and origin market spend distributions, doubling unique
+      - "Designed and built the orchestrated ELT pipeline behind a client's
+        nationally consumed data product, replacing the previous process
+        and saving $1.4M annually in operating costs."
+      - "Architected the Bayesian Small Area Estimator behind that product as a
+        containerized serverless service, callable from custom Airflow operators
+        in any Cloud Composer pipeline. Modelled geographic proximity anchoring
+        to counter market concentration and data suppression, doubling unique
         actionable data series."
 
   - name: "Noise Digital"
@@ -83,28 +82,23 @@ work:
 projects:
   - name: "Myelin"
     url: "https://github.com/et-do/myelin"
-    description: "Neuromorphic long-term memory for AI agents: brain-inspired
-      persistent context shared across Copilot, Claude, and Cursor."
+    description: "Local long-term memory MCP server: brain-inspired persistent
+      context shared across any Agent, for a single developer or a team."
     keywords: ["Python", "ChromaDB", "MCP", "Embeddings"]
     highlights:
       - "Scores 98.2% Recall@5 on LongMemEval, beating GPT-4o-based systems
         using only local 22M-parameter models, with flat ~130ms retrieval
         latency from 100 to 1,000 memories via HNSW indexing."
-      - "Zero-LLM architecture: recall, classification, and semantic operations
-        all run on local models, so it works offline with no API dependency."
 
   - name: "no-pilot"
     url: "https://github.com/et-do/no-pilot"
     description: "Zero-trust MCP server mirroring GitHub Copilot's built-in
-      VS Code tools, with strict policy enforcement and no cloud dependencies."
+      VS Code tools, with strict zero-trust policy enforcement."
     keywords: ["Go", "MCP", "Policy-as-Code", "Zero Trust"]
     highlights:
       - "Enforces deny/allow policy at the MCP execution layer rather than the
         prompt layer, so no amount of prompt injection or natural-language
         persuasion widens an agent's access."
-      - "Project policies layer on top of user policies and can only tighten,
-        never loosen, with shell escape sequences blocked to stop nested
-        commands from widening permissions."
 
 education:
   - institution: "Carleton University"
@@ -118,7 +112,7 @@ education:
     area: "Biochemistry"
     startDate: "2017"
     endDate: "2018"
-    score: "Transferred to Carleton. NCAA hockey."
+    score: "NCAA hockey. Transferred to Carleton."
 
 skills:
   - name: "Languages"
@@ -128,12 +122,12 @@ skills:
   - name: "AI & ML"
     keywords: ["LLM Agents", "RAG", "Agentic Workflows", "MLOps", "Generative AI", "Bayesian Modelling"]
   - name: "Strategy"
-    keywords: ["Enterprise Data Strategy", "Data Governance & Privacy", "Cloud Architecture", "Responsible AI", "Technical-to-Business Translation"]
+    keywords: ["Enterprise Data Strategy", "Data Governance & Privacy", "Cloud Architecture", "Responsible & Ethical AI"]
 
 certificates:
   - name: "Professional Data Engineer"
     issuer: "Google Cloud"
-    date: "2025-09"                          # inferred from the 2027-09 expiry
+    date: "2025-09"
 
 awards: []
 
