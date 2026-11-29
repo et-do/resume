@@ -18,13 +18,7 @@
 <meta property="og:url" content="{{ .Permalink }}">
 <meta name="twitter:card" content="summary">
 
-{{- /* Favicon: initials on a coloured square, so there is no image file to keep in sync. */ -}}
-{{- $initials := "" -}}
-{{- range (split $b.name " ") -}}
-  {{- if gt (len .) 0 -}}{{- $initials = printf "%s%s" $initials (substr . 0 1) -}}{{- end -}}
-{{- end -}}
-{{- $favicon := printf `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="%s"/><text x="32" y="44" font-family="system-ui,sans-serif" font-size="30" font-weight="600" fill="#fff" text-anchor="middle">%s</text></svg>` site.Params.themeColor $initials -}}
-<link rel="icon" href="data:image/svg+xml,{{ $favicon | urlquery }}">
+<link rel="icon" href="{{ "favicon.ico" | relURL }}">
 
 <script>
   try {
